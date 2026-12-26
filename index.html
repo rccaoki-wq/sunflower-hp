@@ -94,7 +94,7 @@
     <tr><th scope="row">商号</th><td>株式会社SunFlower</td></tr>
     <tr><th scope="row">代表者</th><td>代表取締役　星 沙紀</td></tr>
     <tr><th scope="row">所在地</th><td>〒332-0032　埼玉県川口市中青木2丁目18番22号<br><a href="https://www.google.com/maps/search/?api=1&amp;query=%E5%9F%BC%E7%8E%89%E7%9C%8C%E5%B7%9D%E5%8F%A3%E5%B8%82%E4%B8%AD%E9%9D%92%E6%9C%A82%E4%B8%81%E7%9B%AE18-22" target="_blank" rel="noopener">地図を見る</a></td></tr>
-    <tr><th scope="row">電話番号</th><td><a href="tel:0484000403">048-400-0403</a></td></tr>
+    <tr><th scope="row">電話番号</th><td><a href="tel:09057549590">090-5754-9590</a></td></tr>
     <tr><th scope="row">資本金</th><td>1,000万円</td></tr>
     <tr><th scope="row">事業内容</th><td>
       <ol>
@@ -114,8 +114,59 @@
   <div class="inner">
     <p class="en">Contact</p>
     <h2>お問い合わせ</h2>
-    <p>工事のご依頼、設備の保守、コンタクトセンターのご相談などを、お電話にて承ります。</p>
-    <a class="tel" href="tel:0484000403"><small>TEL</small>048-400-0403</a>
+    <p>工事のご依頼、設備の保守、コンタクトセンターのご相談などを承ります。<br>お電話、または下記のフォームよりお問い合わせください。</p>
+    <a class="tel" href="tel:09057549590"><small>TEL</small>090-5754-9590</a>
+  </div>
+</section>
+
+<section class="form-sec" id="form">
+  <div class="inner">
+    <h2>お問い合わせフォーム</h2>
+    <p class="note"><span class="req">必須</span>の項目は必ずご入力ください。</p>
+
+    <form id="cf" novalidate>
+      <div class="row">
+        <label for="f-name">お名前<span class="req">必須</span></label>
+        <input id="f-name" name="お名前" type="text" autocomplete="name" required>
+      </div>
+      <div class="row">
+        <label for="f-company">会社名</label>
+        <input id="f-company" name="会社名" type="text" autocomplete="organization">
+      </div>
+      <div class="row">
+        <label for="f-email">メールアドレス<span class="req">必須</span></label>
+        <input id="f-email" name="email" type="email" autocomplete="email" required>
+      </div>
+      <div class="row">
+        <label for="f-tel">電話番号</label>
+        <input id="f-tel" name="電話番号" type="tel" autocomplete="tel" inputmode="tel">
+      </div>
+      <div class="row">
+        <label for="f-type">お問い合わせ種別<span class="req">必須</span></label>
+        <select id="f-type" name="種別" required>
+          <option value="">選択してください</option>
+          <option>工事のご依頼</option>
+          <option>保守・点検</option>
+          <option>コンタクトセンター</option>
+          <option>通信機器</option>
+          <option>その他</option>
+        </select>
+      </div>
+      <div class="row">
+        <label for="f-body">お問い合わせ内容<span class="req">必須</span></label>
+        <textarea id="f-body" name="内容" rows="7" required></textarea>
+      </div>
+      <input type="text" name="_gotcha" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+      <div class="privacy">
+        <h3>個人情報の取り扱いについて</h3>
+        <p>ご入力いただいた個人情報は、お問い合わせへの回答およびご連絡のためにのみ利用し、法令に基づく場合を除き、ご本人の同意なく第三者に提供することはありません。</p>
+      </div>
+      <label class="agree" for="f-agree"><input id="f-agree" type="checkbox" required> 個人情報の取り扱いに同意する</label>
+
+      <p class="msg" id="cf-msg" role="status" aria-live="polite"></p>
+      <button type="submit" id="cf-btn">送信する</button>
+    </form>
   </div>
 </section>
 
@@ -126,6 +177,55 @@
   <p>〒332-0032　埼玉県川口市中青木2丁目18番22号</p>
   <p class="copy">&copy; SunFlower Inc.</p>
 </footer>
+
+<script>
+{
+  // Formspree のフォームID（例: "xyzabcd"）。受信用メールアドレスで登録後に設定する。
+  const FORM_ID = "";
+
+  const form = document.getElementById("cf");
+  const msg = document.getElementById("cf-msg");
+  const btn = document.getElementById("cf-btn");
+
+  const show = (text, ok) => {
+    msg.textContent = text;
+    msg.className = "msg " + (ok ? "ok" : "ng");
+  };
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const bad = [...form.querySelectorAll("[required]")].filter((el) => !el.checkValidity());
+    form.querySelectorAll(".invalid").forEach((el) => el.classList.remove("invalid"));
+    if (bad.length) {
+      bad.forEach((el) => el.classList.add("invalid"));
+      bad[0].focus();
+      show("未入力または正しくない項目があります。赤枠の項目をご確認ください。", false);
+      return;
+    }
+    if (!FORM_ID) {
+      show("現在、フォームからの送信は準備中です。恐れ入りますが、お電話（090-5754-9590）にてお問い合わせください。", false);
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = "送信中…";
+    try {
+      const res = await fetch("https://formspree.io/f/" + FORM_ID, {
+        method: "POST",
+        body: new FormData(form),
+        headers: { Accept: "application/json" },
+      });
+      if (!res.ok) throw new Error(res.status);
+      form.reset();
+      show("送信が完了しました。内容を確認のうえ、担当者よりご連絡いたします。", true);
+    } catch (err) {
+      show("送信できませんでした。時間をおいて再度お試しいただくか、お電話にてお問い合わせください。", false);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "送信する";
+    }
+  });
+}
+</script>
 
 </body>
 </html>
